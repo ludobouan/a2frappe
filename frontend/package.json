@@ -1,0 +1,32 @@
+{
+  "name": "a2frappe-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Frappe Espresso A2UI 1.0 component catalog and MCP App surface bundle",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build:mcp": "vite build --config vite.mcp.config.ts",
+    "build:desk": "vite build --config vite.desk.config.ts",
+    "build": "npm run build:mcp && npm run build:desk",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@a2ui/lit": "^0.15.0",
+    "@a2ui/markdown-it": "^0.15.0",
+    "@a2ui/web_core": "^0.15.0",
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "lit": "^3.2.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^3.0.0"
+  }
+}
