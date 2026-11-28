@@ -310,6 +310,7 @@ def prepare_completion(args: dict[str, Any], user: str | None = None) -> dict[st
                 "qty": sc_qty,
                 "is_finished_item": 0,
                 "is_scrap_item": 1,
+                "secondary_item_type": "Scrap",
             }
         )
         table_rows.append(
@@ -318,6 +319,7 @@ def prepare_completion(args: dict[str, Any], user: str | None = None) -> dict[st
                 "t_warehouse": sc.get("t_warehouse") or scrap_warehouse,
                 "qty": sc_qty,
                 "is_scrap_item": 1,
+                "secondary_item_type": "Scrap",
             }
         )
         variance_diffs.append(
@@ -426,6 +428,7 @@ def prepare_completion(args: dict[str, Any], user: str | None = None) -> dict[st
                 {"fieldname": "s_warehouse", "label": "Source Warehouse"},
                 {"fieldname": "t_warehouse", "label": "Target Warehouse"},
                 {"fieldname": "qty", "label": "Consume / Scrap Qty"},
+                {"fieldname": "secondary_item_type", "label": "Secondary Type"},
                 {"fieldname": "is_scrap_item", "label": "Scrap"},
             ],
             "rows": {"@path": "/items"},

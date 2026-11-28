@@ -173,6 +173,23 @@ def get_permitted_schema(
 
     meta = fr.get_meta(doctype)
     permlevels = _call_get_permlevel_access(meta, ptype=ptype, user=resolved_user, parenttype=parenttype)
+    if not permlevels:
+        return {
+            "doctype": doctype,
+            "user": resolved_user,
+            "ptype": ptype,
+            "permitted": False,
+            "permissions": {
+                "read": False,
+                "write": False,
+                "create": False,
+                "submit": False,
+            },
+            "permlevels": [],
+            "permitted_fieldnames": [],
+            "fields": [],
+            "title_field": None,
+        }
     allowed_levels = set(permlevels)
 
     permitted_names_raw = _call_get_permitted_fieldnames(

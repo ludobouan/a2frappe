@@ -8,6 +8,12 @@ ADMIN_PASSWORD="${ADMIN_PASSWORD:-admin}"
 
 cd "${BENCH_DIR}"
 
+# MariaDB 11.8 client in frappe/erpnext:version-16 requires TLS by default,
+# while the local db service (mariadb:10.11) runs without TLS.
+umask 077
+printf '[client]\nskip-ssl\n' > /home/frappe/.my.cnf
+umask 022
+
 # Ensure a2frappe is editable-installed and listed in apps.txt
 /home/frappe/frappe-bench/apps/a2frappe/docker/scripts/install-editable.sh
 
@@ -35,6 +41,9 @@ fi
 
 echo "[create-site] Running migrations on ${SITE_NAME}..."
 bench --site "${SITE_NAME}" migrate
+
+echo "[create-site] Enabling allow_tests on ${SITE_NAME}..."
+bench --site "${SITE_NAME}" set-config allow_tests true
 
 echo "[create-site] Seeding idempotent demo fixtures..."
 bench --site "${SITE_NAME}" execute a2frappe.a2frappe.demo.seed.seed_demo

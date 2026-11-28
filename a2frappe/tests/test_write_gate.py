@@ -9,7 +9,7 @@ import types
 from dataclasses import dataclass
 from typing import Any
 
-import pytest
+from a2frappe.tests import pytest
 
 from a2frappe.a2frappe.bouncer import schema_bouncer, write_gate
 
