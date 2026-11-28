@@ -8,7 +8,7 @@ import {
   DynamicValueSchema,
 } from '@a2ui/web_core/v1_0';
 import type { WebComponentImplementation } from '@a2ui/web_core/universal';
-import type { LinkOption } from '../catalog/erp-bridge.js';
+import { recordSurfaceOverride, type LinkOption } from '../catalog/erp-bridge.js';
 import { espressoBaseStyles } from '../styles/espresso-lit-styles.js';
 import { ErpBaseElement, normalizeArrayProp } from './erp-base-element.js';
 
@@ -19,6 +19,7 @@ export interface MatchCandidate {
 }
 
 export const ErpMatchRowSchema = z.object({
+  fieldname: z.string().optional(),
   sourceLabel: DynamicStringSchema,
   sourceValue: DynamicStringSchema,
   matchedDoctype: z.string(),
@@ -128,8 +129,12 @@ export class ErpMatchRowElement extends ErpBaseElement<typeof ErpMatchRowApi> {
     const props = this.resolvedProps as Record<string, unknown> | undefined;
     const setter = props?.setMatchedValue as ((v: string) => void) | undefined;
     setter?.(nextValue);
+    if (typeof props?.fieldname === 'string' && props.fieldname) {
+      recordSurfaceOverride(this.surfaceId, props.fieldname, nextValue);
+    }
     this.searching = false;
     void this.dispatchErpAction('erp_match_override', {
+      fieldname: props?.fieldname,
       matchedDoctype: props?.matchedDoctype,
       sourceValue: props?.sourceValue,
       matchedValue: nextValue,

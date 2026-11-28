@@ -131,6 +131,7 @@ export const documentInboxMessages = [
         {
           id: 'supplier_match',
           component: 'ErpMatchRow',
+          fieldname: 'supplier',
           sourceLabel: 'Extracted Vendor',
           sourceValue: 'Apex Electronics Ltd.',
           matchedDoctype: 'Supplier',

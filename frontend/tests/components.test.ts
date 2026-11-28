@@ -148,7 +148,7 @@ describe('Smart ERP 12-Component Catalog DOM & Interaction Tests', () => {
     expect(timeline?.shadowRoot?.querySelectorAll('ol.timeline-list li').length).toBe(2);
   });
 
-  it('invokes bridge.commitAction with writeGateToken and overrides when ErpActionBar confirms', async () => {
+  it('invokes bridge.commitAction with empty overrides when unedited, and only dirty DocType fields when edited', async () => {
     const bridge = createMockErpBridge();
     const commitSpy = vi.spyOn(bridge, 'commitAction');
 
@@ -165,25 +165,46 @@ describe('Smart ERP 12-Component Catalog DOM & Interaction Tests', () => {
 
     const primaryBtn = actionBar?.shadowRoot?.querySelector('button.a2f-btn--primary') as HTMLButtonElement;
     expect(primaryBtn.textContent).toContain('Create Draft Purchase Invoice');
+
+    // 1. Unedited confirm -> overrides MUST be {} (no UI display keys like diffs, voucher_header, etc.)
     primaryBtn.click();
     await settleTree(host);
-
-    // Confirm inside native <dialog>
     dialog.returnValue = 'confirm';
     dialog.dispatchEvent(new Event('close'));
     await new Promise((r) => setTimeout(r, 10));
     await settleTree(host);
 
     expect(commitSpy).toHaveBeenCalledTimes(1);
-    expect(commitSpy).toHaveBeenCalledWith(
-      expect.objectContaining({
-        token: 'wg-demo-inbox-token-001',
-        overrides: expect.objectContaining({
-          supplier: 'Apex Electronics Ltd',
-          bill_no: 'INV-APEX-2026-0891',
-        }),
-      }),
-    );
+    expect(commitSpy).toHaveBeenCalledWith({
+      token: 'wg-demo-inbox-token-001',
+      overrides: {},
+    });
     expect(actionBar?.shadowRoot?.textContent).toContain('Created Draft Purchase Invoice');
+
+    // 2. Edit bill_no (ErpField) and supplier (ErpMatchRow) -> overrides MUST contain ONLY those dirty fields
+    const billInput = surface?.querySelector('a2f-erp-field')?.shadowRoot?.querySelector('input') as HTMLInputElement;
+    billInput.value = 'INV-UPDATED-99';
+    billInput.dispatchEvent(new Event('input'));
+
+    const supplierSelect = surface?.querySelector('a2f-erp-match-row')?.shadowRoot?.querySelector('select') as HTMLSelectElement;
+    supplierSelect.value = 'Apex Components Inc';
+    supplierSelect.dispatchEvent(new Event('change'));
+    await settleTree(host);
+
+    primaryBtn.click();
+    await settleTree(host);
+    dialog.returnValue = 'confirm';
+    dialog.dispatchEvent(new Event('close'));
+    await new Promise((r) => setTimeout(r, 10));
+    await settleTree(host);
+
+    expect(commitSpy).toHaveBeenCalledTimes(2);
+    expect(commitSpy).toHaveBeenLastCalledWith({
+      token: 'wg-demo-inbox-token-001',
+      overrides: {
+        bill_no: 'INV-UPDATED-99',
+        supplier: 'Apex Components Inc',
+      },
+    });
   });
 });

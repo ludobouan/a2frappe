@@ -57,6 +57,37 @@ export interface ErpBridge {
 
 const surfaceBridges = new Map<string, ErpBridge>();
 let defaultBridge: ErpBridge | undefined;
+const surfaceOverrides = new Map<string, Map<string, unknown>>();
+const DEFAULT_OVERRIDE_KEY = '__default__';
+
+export function recordSurfaceOverride(
+  surfaceId: string | undefined,
+  fieldname: string,
+  value: unknown,
+): void {
+  if (!fieldname) return;
+  const key = surfaceId || DEFAULT_OVERRIDE_KEY;
+  let map = surfaceOverrides.get(key);
+  if (!map) {
+    map = new Map<string, unknown>();
+    surfaceOverrides.set(key, map);
+  }
+  map.set(fieldname, value);
+}
+
+export function getSurfaceOverrides(surfaceId: string | undefined): Record<string, unknown> {
+  const map = surfaceOverrides.get(surfaceId || DEFAULT_OVERRIDE_KEY);
+  if (!map || map.size === 0) return {};
+  return Object.fromEntries(map.entries());
+}
+
+export function clearSurfaceOverrides(surfaceId?: string): void {
+  if (surfaceId) {
+    surfaceOverrides.delete(surfaceId);
+    return;
+  }
+  surfaceOverrides.clear();
+}
 
 export function setErpBridge(bridge: ErpBridge | undefined, surfaceId?: string): void {
   if (surfaceId) {
@@ -79,5 +110,6 @@ export function getErpBridge(surfaceId?: string): ErpBridge | undefined {
 
 export function clearErpBridges(): void {
   surfaceBridges.clear();
+  surfaceOverrides.clear();
   defaultBridge = undefined;
 }

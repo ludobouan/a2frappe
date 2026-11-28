@@ -7,6 +7,7 @@ import {
   DynamicValueSchema,
 } from '@a2ui/web_core/v1_0';
 import type { WebComponentImplementation } from '@a2ui/web_core/universal';
+import { clearSurfaceOverrides, getSurfaceOverrides } from '../catalog/erp-bridge.js';
 import { espressoBaseStyles } from '../styles/espresso-lit-styles.js';
 import { ErpBaseElement, normalizeArrayProp } from './erp-base-element.js';
 
@@ -135,13 +136,16 @@ export class ErpActionBarElement extends ErpBaseElement<typeof ErpActionBarApi> 
   private async executeAction(btn: ActionBarButton): Promise<void> {
     if (this.submitting) return;
     const token = this.resolvedProps?.writeGateToken ? String(this.resolvedProps.writeGateToken) : '';
-    const overrides = this.getSurfaceDataModel();
+    const overrides = getSurfaceOverrides(this.surfaceId);
 
     if (this.shouldCommitViaBridge(btn)) {
       this.submitting = true;
       this.commitFeedback = null;
       try {
         const res = await this.bridge!.commitAction({ token, overrides });
+        if (res.ok) {
+          clearSurfaceOverrides(this.surfaceId);
+        }
         this.commitFeedback = res.ok
           ? {
               ok: true,

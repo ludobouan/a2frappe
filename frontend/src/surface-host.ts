@@ -5,6 +5,7 @@ import type { ActionPayload, MessageProcessor, SurfaceModel } from '@a2ui/web_co
 import type { WebComponentImplementation } from '@a2ui/web_core/universal';
 import {
   clearErpBridges,
+  clearSurfaceOverrides,
   setErpBridge,
   type ErpBridge,
   type HostCapabilitiesSummary,
@@ -120,6 +121,7 @@ export class A2fSurfaceHost extends LitElement {
       });
       this.processor.onSurfaceDeleted((id) => {
         setErpBridge(undefined, id);
+        clearSurfaceOverrides(id);
         if (this.activeSurface?.id === id) {
           const next = this.processor?.getSurfaces().values().next().value;
           this.activeSurface = next;

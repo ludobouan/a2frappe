@@ -7,7 +7,7 @@ import {
   DynamicValueSchema,
 } from '@a2ui/web_core/v1_0';
 import type { WebComponentImplementation } from '@a2ui/web_core/universal';
-import type { LinkOption } from '../catalog/erp-bridge.js';
+import { recordSurfaceOverride, type LinkOption } from '../catalog/erp-bridge.js';
 import { espressoBaseStyles } from '../styles/espresso-lit-styles.js';
 import { ErpBaseElement, formatErpNumber, normalizeRecordProp } from './erp-base-element.js';
 
@@ -194,6 +194,9 @@ export class ErpFieldElement extends ErpBaseElement<typeof ErpFieldApi> {
     const props = this.resolvedProps as Record<string, unknown> | undefined;
     const setter = props?.setValue as ((val: unknown) => void) | undefined;
     setter?.(next);
+    if (typeof props?.fieldname === 'string' && props.fieldname) {
+      recordSurfaceOverride(this.surfaceId, props.fieldname, next);
+    }
     if (this.touched) {
       this.validateValue(next);
     }

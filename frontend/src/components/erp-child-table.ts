@@ -6,6 +6,7 @@ import {
   DynamicValueSchema,
 } from '@a2ui/web_core/v1_0';
 import type { WebComponentImplementation } from '@a2ui/web_core/universal';
+import { recordSurfaceOverride } from '../catalog/erp-bridge.js';
 import { espressoBaseStyles } from '../styles/espresso-lit-styles.js';
 import { ErpBaseElement, formatErpNumber, normalizeArrayProp } from './erp-base-element.js';
 
@@ -89,6 +90,9 @@ export class ErpChildTableElement extends ErpBaseElement<typeof ErpChildTableApi
     const props = this.resolvedProps as Record<string, unknown> | undefined;
     const setter = props?.setRows as ((val: unknown) => void) | undefined;
     setter?.(nextRows);
+    if (typeof props?.fieldname === 'string' && props.fieldname) {
+      recordSurfaceOverride(this.surfaceId, props.fieldname, nextRows);
+    }
     void this.dispatchErpAction('erp_child_table_change', {
       parentDoctype: props?.parentDoctype,
       childDoctype: props?.childDoctype,
