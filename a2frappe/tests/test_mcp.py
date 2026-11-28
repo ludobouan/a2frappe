@@ -531,8 +531,16 @@ def test_batch_and_notification_handling(monkeypatch):
 
 
 def test_dynamic_tools_loading_and_meta_preservation(monkeypatch):
-    # Graceful fallback when workflows.registry is not merged yet
     mcp_srv = server.McpServer()
+
+    # Real merged workflows.registry exposes the core + flagship tools
+    res_real = mcp_srv.handle_payload(
+        {"jsonrpc": "2.0", "id": 0, "method": "tools/list"}, user="alice@example.com"
+    )
+    assert len(res_real["result"]["tools"]) >= 8
+
+    # Graceful fallback when workflows.registry cannot be imported
+    monkeypatch.setitem(sys.modules, "a2frappe.a2frappe.workflows.registry", None)
     res_empty = mcp_srv.handle_payload(
         {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, user="alice@example.com"
     )
