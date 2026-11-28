@@ -669,9 +669,28 @@ def test_resources_list_and_read_overrides(monkeypatch, tmp_path):
         }
     }
 
-    # Unbuilt bundle -> clean placeholder HTML
     monkeypatch.delenv("A2FRAPPE_APP_HTML", raising=False)
     monkeypatch.delitem(sys.modules, "frappe", raising=False)
+
+    # When built bundle exists on disk, resources/read serves it under 10 MiB
+    default_surface = resources._default_surface_html_path()
+    if default_surface.is_file():
+        built_read = mcp_srv.handle_payload(
+            {
+                "jsonrpc": "2.0",
+                "id": 10,
+                "method": "resources/read",
+                "params": {"uri": "ui://a2frappe/surface.html"},
+            },
+            user="alice@example.com",
+        )
+        built_content = built_read["result"]["contents"][0]
+        assert built_content["mimeType"] == "text/html;profile=mcp-app"
+        assert len(built_content["text"].encode("utf-8")) < resources.MAX_RESOURCE_BYTES
+        assert "<title>" in built_content["text"]
+
+    # Unbuilt bundle -> clean placeholder HTML
+    monkeypatch.setattr(resources, "_default_surface_html_path", lambda: tmp_path / "missing-surface.html")
     placeholder_read = mcp_srv.handle_payload(
         {
             "jsonrpc": "2.0",
