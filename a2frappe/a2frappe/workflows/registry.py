@@ -147,7 +147,9 @@ def get_tools() -> list[dict[str, Any]]:
                 "type": "object",
                 "properties": {
                     "work_order": {"type": "string"},
+                    "item_code": {"type": "string", "description": "Finished good item code to resolve latest active Work Order when work_order is omitted"},
                     "completed_qty": {"type": "number"},
+                    "fg_completed_qty": {"type": "number", "description": "Alias for completed_qty"},
                     "instruction": {"type": "string"},
                     "scrap_items": {"type": "array", "items": {"type": "object"}},
                     "extra_consumptions": {"type": "array", "items": {"type": "object"}},

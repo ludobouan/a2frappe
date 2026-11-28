@@ -104,6 +104,28 @@ def _get_bin_availability(fr: Any, item_code: str, warehouse: str | None, user: 
         return 0.0, 0.0
 
 
+def _resolve_work_order_by_item(fr: Any, item_code: str) -> str | None:
+    """Resolve the latest active Work Order for a production_item."""
+    candidates = fr.get_list(
+        "Work Order",
+        filters={
+            "production_item": item_code,
+            "docstatus": 1,
+            "status": ["in", ["In Process", "Not Started"]],
+        },
+        fields=["name", "status"],
+        order_by="modified desc",
+        limit_page_length=5,
+    ) or []
+    if not candidates:
+        return None
+    # Prefer In Process over Not Started if multiple returned
+    for row in candidates:
+        if row.get("status") == "In Process" and row.get("name"):
+            return str(row["name"])
+    return str(candidates[0]["name"]) if candidates[0].get("name") else None
+
+
 def prepare_completion(args: dict[str, Any], user: str | None = None) -> dict[str, Any]:
     """Prepare a Manufacturing Manufacture Stock Entry & Backflush Check Card."""
     resolved_user = schema_bouncer.resolve_user(user)
@@ -117,7 +139,11 @@ def prepare_completion(args: dict[str, Any], user: str | None = None) -> dict[st
 
     wo_name = str(args.get("work_order") or nl.get("work_order") or "").strip()
     if not wo_name:
-        raise ValueError("'work_order' is required (or specify Work Order ID in 'instruction')")
+        item_hint = str(args.get("item_code") or args.get("production_item") or "").strip()
+        if item_hint:
+            wo_name = _resolve_work_order_by_item(fr, item_hint) or ""
+    if not wo_name:
+        raise ValueError("'work_order' or active 'item_code' is required (or specify Work Order ID in 'instruction')")
 
     wo_doc = fr.get_doc("Work Order", wo_name)
     schema_bouncer.ensure_permission("Work Order", ptype="read", user=resolved_user, doc=wo_doc)
@@ -128,6 +154,8 @@ def prepare_completion(args: dict[str, Any], user: str | None = None) -> dict[st
     pending_before = max(0.0, planned_qty - already_produced)
 
     completed_qty = args.get("completed_qty")
+    if completed_qty is None:
+        completed_qty = args.get("fg_completed_qty")
     if completed_qty is None:
         completed_qty = nl.get("completed_qty")
     if completed_qty is None:

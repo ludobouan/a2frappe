@@ -121,7 +121,7 @@ def erp_env(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
             {"name": "ACC-PINV-OLD-1", "supplier": "SUP-APEX", "bill_no": "INV-DUP-01"},
         ],
         "Work Order": [
-            {"name": "WO-2026-0012", "status": "In Process"},
+            {"name": "WO-2026-0012", "production_item": "FG-WIDGET-A", "status": "In Process", "docstatus": 1},
         ],
         "Stock Entry": [],
         "Bin": [
@@ -176,6 +176,8 @@ def erp_env(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
                     op, target = v
                     if op == "!=":
                         rows = [r for r in rows if r.get(k) != target]
+                    elif op == "in" and isinstance(target, (list, tuple, set)):
+                        rows = [r for r in rows if r.get(k) in target]
                 else:
                     rows = [r for r in rows if k not in r or r.get(k) == v]
         return rows[: int(kwargs.get("limit_page_length") or 20)]
@@ -348,4 +350,21 @@ def test_document_inbox_raw_text_fallback(erp_env: dict[str, Any]) -> None:
     assert sc["matchedSupplier"] == "SUP-APEX"
     assert sc["duplicateBills"] == []
     assert sc["writeGateToken"]
+
+
+def test_mfg_backflush_by_item_code_and_fg_completed_qty(erp_env: dict[str, Any]) -> None:
+    res = mfg_backflush.prepare_completion(
+        {
+            "item_code": "FG-WIDGET-A",
+            "fg_completed_qty": 5,
+            "scrap_items": [{"item_code": "RM-ALUMINUM-PLATE", "qty": 1}],
+        },
+        user="planner@example.com",
+    )
+    sc = res["structuredContent"]
+    assert sc["workOrder"] == "WO-2026-0012"
+    assert sc["writeGateToken"]
+    data = sc["surface"][2]["updateDataModel"]["value"]
+    assert data["kpis"]["completedQty"] == 5.0
+    assert any(r["item_code"] == "RM-ALUMINUM-PLATE" and r["is_scrap_item"] == 1 for r in data["items"])
 

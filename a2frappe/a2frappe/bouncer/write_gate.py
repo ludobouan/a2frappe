@@ -452,7 +452,7 @@ def consume_and_commit(
         tool_name="a2f_commit_action",
         doctype_name=doctype,
         docname=committed_name,
-        status="Success",
+        status="success",
         details=f"Committed {operation} (payload_hash={record.get('payload_hash')})",
     )
 
