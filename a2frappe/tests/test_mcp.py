@@ -492,12 +492,24 @@ def test_batch_and_notification_handling(monkeypatch):
     assert notif_resp.status_code == 202
     assert notif_resp.get_data(as_text=True) == ""
 
-    # Batch with notification + ping + invalid method
+    # Unknown notification (no id) -> 202 empty, never raises
+    unknown_notif_req = _make_request(
+        "POST",
+        "/mcp",
+        {"jsonrpc": "2.0", "method": "unknown/notification"},
+        headers={"Authorization": "token k:s"},
+    )
+    unknown_notif_resp = transport.dispatch_http_request(unknown_notif_req, session_store=store)
+    assert unknown_notif_resp.status_code == 202
+    assert unknown_notif_resp.get_data(as_text=True) == ""
+
+    # Batch with notification + unknown notification + ping + invalid method
     batch_req = _make_request(
         "POST",
         "/mcp",
         [
             {"jsonrpc": "2.0", "method": "notifications/initialized"},
+            {"jsonrpc": "2.0", "method": "unknown/notification"},
             {"jsonrpc": "2.0", "id": 10, "method": "ping"},
             {"jsonrpc": "2.0", "id": 11, "method": "does/not/exist"},
         ],

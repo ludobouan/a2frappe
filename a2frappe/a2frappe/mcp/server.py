@@ -179,8 +179,11 @@ class McpServer:
         if not has_id:
             if method == "notifications/initialized" or method.startswith("notifications/"):
                 return None
-            # Dispatch side effects only if valid method; no response returned.
-            self._dispatch_method(method, params_dict, user=user)
+            # Dispatch side effects only if valid method; suppress any error per JSON-RPC 2.0.
+            try:
+                self._dispatch_method(method, params_dict, user=user)
+            except Exception:
+                return None
             return None
 
         try:
