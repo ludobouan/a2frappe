@@ -7,5 +7,7 @@ app_license = "MIT"
 
 required_apps = ["frappe", "erpnext"]
 
-# Planned Streamable HTTP MCP Apps endpoint (see docs/ARCHITECTURE.md):
-# page_renderer = ["a2frappe.mcp.transport.McpEndpointRenderer"]
+# Pure-Frappe Streamable HTTP MCP Apps endpoint (/mcp)
+page_renderer = ["a2frappe.a2frappe.mcp.transport.McpEndpointRenderer"]
+
+# Whitelisted fallback endpoint: /api/method/a2frappe.a2frappe.mcp.transport.handle_rpc
