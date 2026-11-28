@@ -1,0 +1,268 @@
+/*
+ * Frappe Espresso Design Tokens mapped onto SEP-1865 Host CSS Variables.
+ *
+ * Host variables (--color-*, --font-sans) are applied dynamically by
+ * @modelcontextprotocol/ext-apps applyHostStyleVariables() and theme state
+ * via applyDocumentTheme(). Safe Espresso light/dark fallbacks ensure
+ * high contrast (WCAG AA >= 4.5:1 text, >= 3:1 UI boundaries) both inside
+ * MCP hosts and standalone in Frappe Desk.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Typography */
+  --a2f-font-sans: var(
+    --font-sans,
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif
+  );
+  --a2f-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Espresso Light Fallbacks */
+  --a2f-bg-primary-light: #ffffff;
+  --a2f-bg-secondary-light: #f8f8f7;
+  --a2f-bg-tertiary-light: #f1f0ee;
+  --a2f-bg-inverse-light: #171717;
+  --a2f-bg-disabled-light: #ecebe9;
+  --a2f-bg-info-light: #eff6ff;
+  --a2f-bg-success-light: #ecfdf3;
+  --a2f-bg-warning-light: #fffbeb;
+  --a2f-bg-danger-light: #fef2f2;
+
+  --a2f-text-primary-light: #171717;
+  --a2f-text-secondary-light: #525252;
+  --a2f-text-tertiary-light: #6b6b6b;
+  --a2f-text-inverse-light: #ffffff;
+  --a2f-text-disabled-light: #737373;
+  --a2f-text-info-light: #1d4ed8;
+  --a2f-text-success-light: #15803d;
+  --a2f-text-warning-light: #a16207;
+  --a2f-text-danger-light: #b91c1c;
+
+  --a2f-border-primary-light: #d4d4d1;
+  --a2f-border-secondary-light: #e5e5e2;
+  --a2f-border-info-light: #93c5fd;
+  --a2f-border-success-light: #86efac;
+  --a2f-border-warning-light: #fcd34d;
+  --a2f-border-danger-light: #fca5a5;
+
+  /* Espresso Dark Fallbacks */
+  --a2f-bg-primary-dark: #141413;
+  --a2f-bg-secondary-dark: #1c1c1a;
+  --a2f-bg-tertiary-dark: #262624;
+  --a2f-bg-inverse-dark: #f4f4f2;
+  --a2f-bg-disabled-dark: #2b2b28;
+  --a2f-bg-info-dark: #172554;
+  --a2f-bg-success-dark: #052e16;
+  --a2f-bg-warning-dark: #422006;
+  --a2f-bg-danger-dark: #450a0a;
+
+  --a2f-text-primary-dark: #f4f4f2;
+  --a2f-text-secondary-dark: #b8b8b2;
+  --a2f-text-tertiary-dark: #9c9c95;
+  --a2f-text-inverse-dark: #141413;
+  --a2f-text-disabled-dark: #8c8c85;
+  --a2f-text-info-dark: #93c5fd;
+  --a2f-text-success-dark: #86efac;
+  --a2f-text-warning-dark: #fde047;
+  --a2f-text-danger-dark: #fca5a5;
+
+  --a2f-border-primary-dark: #464642;
+  --a2f-border-secondary-dark: #32322f;
+  --a2f-border-info-dark: #3b82f6;
+  --a2f-border-success-dark: #22c55e;
+  --a2f-border-warning-dark: #eab308;
+  --a2f-border-danger-dark: #ef4444;
+
+  /* Default resolved mode (light) */
+  --a2f-fallback-bg-primary: var(--a2f-bg-primary-light);
+  --a2f-fallback-bg-secondary: var(--a2f-bg-secondary-light);
+  --a2f-fallback-bg-tertiary: var(--a2f-bg-tertiary-light);
+  --a2f-fallback-bg-inverse: var(--a2f-bg-inverse-light);
+  --a2f-fallback-bg-disabled: var(--a2f-bg-disabled-light);
+  --a2f-fallback-bg-info: var(--a2f-bg-info-light);
+  --a2f-fallback-bg-success: var(--a2f-bg-success-light);
+  --a2f-fallback-bg-warning: var(--a2f-bg-warning-light);
+  --a2f-fallback-bg-danger: var(--a2f-bg-danger-light);
+
+  --a2f-fallback-text-primary: var(--a2f-text-primary-light);
+  --a2f-fallback-text-secondary: var(--a2f-text-secondary-light);
+  --a2f-fallback-text-tertiary: var(--a2f-text-tertiary-light);
+  --a2f-fallback-text-inverse: var(--a2f-text-inverse-light);
+  --a2f-fallback-text-disabled: var(--a2f-text-disabled-light);
+  --a2f-fallback-text-info: var(--a2f-text-info-light);
+  --a2f-fallback-text-success: var(--a2f-text-success-light);
+  --a2f-fallback-text-warning: var(--a2f-text-warning-light);
+  --a2f-fallback-text-danger: var(--a2f-text-danger-light);
+
+  --a2f-fallback-border-primary: var(--a2f-border-primary-light);
+  --a2f-fallback-border-secondary: var(--a2f-border-secondary-light);
+  --a2f-fallback-border-info: var(--a2f-border-info-light);
+  --a2f-fallback-border-success: var(--a2f-border-success-light);
+  --a2f-fallback-border-warning: var(--a2f-border-warning-light);
+  --a2f-fallback-border-danger: var(--a2f-border-danger-light);
+
+  /* Public Espresso Tokens bound onto SEP-1865 Host Variables */
+  --a2f-bg-primary: var(--color-background-primary, var(--a2f-fallback-bg-primary));
+  --a2f-bg-secondary: var(--color-background-secondary, var(--a2f-fallback-bg-secondary));
+  --a2f-bg-tertiary: var(--color-background-tertiary, var(--a2f-fallback-bg-tertiary));
+  --a2f-bg-inverse: var(--color-background-inverse, var(--a2f-fallback-bg-inverse));
+  --a2f-bg-disabled: var(--color-background-disabled, var(--a2f-fallback-bg-disabled));
+  --a2f-bg-info: var(--color-background-info, var(--a2f-fallback-bg-info));
+  --a2f-bg-success: var(--color-background-success, var(--a2f-fallback-bg-success));
+  --a2f-bg-warning: var(--color-background-warning, var(--a2f-fallback-bg-warning));
+  --a2f-bg-danger: var(--color-background-danger, var(--a2f-fallback-bg-danger));
+
+  --a2f-text-primary: var(--color-text-primary, var(--a2f-fallback-text-primary));
+  --a2f-text-secondary: var(--color-text-secondary, var(--a2f-fallback-text-secondary));
+  --a2f-text-tertiary: var(--color-text-tertiary, var(--a2f-fallback-text-tertiary));
+  --a2f-text-inverse: var(--color-text-inverse, var(--a2f-fallback-text-inverse));
+  --a2f-text-disabled: var(--color-text-disabled, var(--a2f-fallback-text-disabled));
+  --a2f-text-info: var(--color-text-info, var(--a2f-fallback-text-info));
+  --a2f-text-success: var(--color-text-success, var(--a2f-fallback-text-success));
+  --a2f-text-warning: var(--color-text-warning, var(--a2f-fallback-text-warning));
+  --a2f-text-danger: var(--color-text-danger, var(--a2f-fallback-text-danger));
+
+  --a2f-border-primary: var(--color-border-primary, var(--a2f-fallback-border-primary));
+  --a2f-border-secondary: var(--color-border-secondary, var(--a2f-fallback-border-secondary));
+  --a2f-border-info: var(--color-border-info, var(--a2f-fallback-border-info));
+  --a2f-border-success: var(--color-border-success, var(--a2f-fallback-border-success));
+  --a2f-border-warning: var(--color-border-warning, var(--a2f-fallback-border-warning));
+  --a2f-border-danger: var(--color-border-danger, var(--a2f-fallback-border-danger));
+
+  --a2f-ring-primary: var(--color-ring-primary, #2563eb);
+  --a2f-ring-info: var(--color-ring-info, #2563eb);
+  --a2f-ring-success: var(--color-ring-success, #16a34a);
+  --a2f-ring-warning: var(--color-ring-warning, #ca8a04);
+  --a2f-ring-danger: var(--color-ring-danger, #dc2626);
+
+  /* Radii & Spacing */
+  --a2f-radius-sm: 6px;
+  --a2f-radius-md: 8px;
+  --a2f-radius-lg: 10px;
+  --a2f-radius-pill: 999px;
+
+  --a2f-space-1: 4px;
+  --a2f-space-2: 8px;
+  --a2f-space-3: 12px;
+  --a2f-space-4: 16px;
+  --a2f-space-5: 20px;
+
+  /* Map @a2ui/web_core basicCatalog variables onto Espresso tokens */
+  --a2ui-color-surface: var(--a2f-bg-primary);
+  --a2ui-color-on-surface: var(--a2f-text-primary);
+  --a2ui-color-background: var(--a2f-bg-primary);
+  --a2ui-color-on-background: var(--a2f-text-primary);
+  --a2ui-color-primary: var(--a2f-bg-inverse);
+  --a2ui-color-on-primary: var(--a2f-text-inverse);
+  --a2ui-color-secondary: var(--a2f-bg-secondary);
+  --a2ui-color-on-secondary: var(--a2f-text-primary);
+  --a2ui-color-input: var(--a2f-bg-primary);
+  --a2ui-color-on-input: var(--a2f-text-primary);
+  --a2ui-color-border: var(--a2f-border-primary);
+  --a2ui-font-family: var(--a2f-font-sans);
+
+  accent-color: var(--a2f-ring-primary);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --a2f-fallback-bg-primary: var(--a2f-bg-primary-dark);
+  --a2f-fallback-bg-secondary: var(--a2f-bg-secondary-dark);
+  --a2f-fallback-bg-tertiary: var(--a2f-bg-tertiary-dark);
+  --a2f-fallback-bg-inverse: var(--a2f-bg-inverse-dark);
+  --a2f-fallback-bg-disabled: var(--a2f-bg-disabled-dark);
+  --a2f-fallback-bg-info: var(--a2f-bg-info-dark);
+  --a2f-fallback-bg-success: var(--a2f-bg-success-dark);
+  --a2f-fallback-bg-warning: var(--a2f-bg-warning-dark);
+  --a2f-fallback-bg-danger: var(--a2f-bg-danger-dark);
+
+  --a2f-fallback-text-primary: var(--a2f-text-primary-dark);
+  --a2f-fallback-text-secondary: var(--a2f-text-secondary-dark);
+  --a2f-fallback-text-tertiary: var(--a2f-text-tertiary-dark);
+  --a2f-fallback-text-inverse: var(--a2f-text-inverse-dark);
+  --a2f-fallback-text-disabled: var(--a2f-text-disabled-dark);
+  --a2f-fallback-text-info: var(--a2f-text-info-dark);
+  --a2f-fallback-text-success: var(--a2f-text-success-dark);
+  --a2f-fallback-text-warning: var(--a2f-text-warning-dark);
+  --a2f-fallback-text-danger: var(--a2f-text-danger-dark);
+
+  --a2f-fallback-border-primary: var(--a2f-border-primary-dark);
+  --a2f-fallback-border-secondary: var(--a2f-border-secondary-dark);
+  --a2f-fallback-border-info: var(--a2f-border-info-dark);
+  --a2f-fallback-border-success: var(--a2f-border-success-dark);
+  --a2f-fallback-border-warning: var(--a2f-border-warning-dark);
+  --a2f-fallback-border-danger: var(--a2f-border-danger-dark);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --a2f-fallback-bg-primary: var(--a2f-bg-primary-dark);
+    --a2f-fallback-bg-secondary: var(--a2f-bg-secondary-dark);
+    --a2f-fallback-bg-tertiary: var(--a2f-bg-tertiary-dark);
+    --a2f-fallback-bg-inverse: var(--a2f-bg-inverse-dark);
+    --a2f-fallback-bg-disabled: var(--a2f-bg-disabled-dark);
+    --a2f-fallback-bg-info: var(--a2f-bg-info-dark);
+    --a2f-fallback-bg-success: var(--a2f-bg-success-dark);
+    --a2f-fallback-bg-warning: var(--a2f-bg-warning-dark);
+    --a2f-fallback-bg-danger: var(--a2f-bg-danger-dark);
+
+    --a2f-fallback-text-primary: var(--a2f-text-primary-dark);
+    --a2f-fallback-text-secondary: var(--a2f-text-secondary-dark);
+    --a2f-fallback-text-tertiary: var(--a2f-text-tertiary-dark);
+    --a2f-fallback-text-inverse: var(--a2f-text-inverse-dark);
+    --a2f-fallback-text-disabled: var(--a2f-text-disabled-dark);
+    --a2f-fallback-text-info: var(--a2f-text-info-dark);
+    --a2f-fallback-text-success: var(--a2f-text-success-dark);
+    --a2f-fallback-text-warning: var(--a2f-text-warning-dark);
+    --a2f-fallback-text-danger: var(--a2f-text-danger-dark);
+
+    --a2f-fallback-border-primary: var(--a2f-border-primary-dark);
+    --a2f-fallback-border-secondary: var(--a2f-border-secondary-dark);
+    --a2f-fallback-border-info: var(--a2f-border-info-dark);
+    --a2f-fallback-border-success: var(--a2f-border-success-dark);
+    --a2f-fallback-border-warning: var(--a2f-border-warning-dark);
+    --a2f-fallback-border-danger: var(--a2f-border-danger-dark);
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --a2f-bg-primary: Canvas;
+    --a2f-bg-secondary: Canvas;
+    --a2f-bg-tertiary: Canvas;
+    --a2f-bg-inverse: Highlight;
+    --a2f-text-primary: CanvasText;
+    --a2f-text-secondary: CanvasText;
+    --a2f-text-inverse: HighlightText;
+    --a2f-border-primary: ButtonBorder;
+    --a2f-border-secondary: ButtonBorder;
+    --a2f-ring-primary: Highlight;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--a2f-bg-primary);
+  color: var(--a2f-text-primary);
+  font-family: var(--a2f-font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+a2ui-surface {
+  display: block;
+  width: 100%;
+}
+
+a2ui-surface > a2ui-basic-column,
+a2ui-surface > a2ui-basic-row {
+  gap: var(--a2f-space-3);
+}
