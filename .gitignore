@@ -43,3 +43,6 @@ docker/redis/
 *.swp
 *.swo
 *~
+
+# Local git worktrees
+.worktrees/
