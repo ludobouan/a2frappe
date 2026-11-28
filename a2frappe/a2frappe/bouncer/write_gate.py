@@ -136,11 +136,29 @@ def _store_record(key: str, record: dict[str, Any], ttl_seconds: int) -> None:
 def _peek_record(key: str) -> dict[str, Any] | None:
     cache = _get_cache_backend()
     if cache is not None and hasattr(cache, "get_value"):
-        raw = cache.get_value(key)
+        try:
+            raw = cache.get_value(key, use_local_cache=False)
+        except TypeError:
+            raw = cache.get_value(key)
         return _decode_redis_raw(raw)
     with _MEMORY_LOCK:
         val = _MEMORY_STORE.get(key)
         return copy.deepcopy(val) if val is not None else None
+
+
+def _clear_local_cache_entry(cache: Any, key: str, redis_key: str) -> None:
+    """Clear Frappe per-request/local cache entry after atomic Redis GETDEL/EVAL."""
+    fr = _get_frappe()
+    local = getattr(fr, "local", None) if fr is not None else None
+    local_cache = getattr(local, "cache", None) if local is not None else None
+    if isinstance(local_cache, dict):
+        local_cache.pop(redis_key, None)
+        local_cache.pop(key, None)
+    if hasattr(cache, "delete_value"):
+        try:
+            cache.delete_value(key)
+        except Exception:
+            pass
 
 
 def _atomic_pop_record(key: str) -> dict[str, Any] | None:
@@ -153,12 +171,14 @@ def _atomic_pop_record(key: str) -> dict[str, Any] | None:
             if hasattr(cache, "getdel"):
                 try:
                     raw = cache.getdel(redis_key)
+                    _clear_local_cache_entry(cache, key, redis_key)
                     return _decode_redis_raw(raw)
                 except Exception:
                     pass
             if hasattr(cache, "eval"):
                 try:
                     raw = cache.eval(_LUA_GETDEL, 1, redis_key)
+                    _clear_local_cache_entry(cache, key, redis_key)
                     return _decode_redis_raw(raw)
                 except Exception:
                     pass

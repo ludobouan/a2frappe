@@ -7,7 +7,7 @@ import types
 from dataclasses import dataclass
 from typing import Any
 
-import pytest
+from a2frappe.tests import pytest
 
 from a2frappe.a2frappe.bouncer import a2ui_validator, schema_bouncer, write_gate
 from a2frappe.a2frappe.workflows import core_tools, document_inbox, mfg_backflush, registry

@@ -48,15 +48,16 @@ services:
     entrypoint: ["bash", "-c"]
     command:
       - >
-        ls -1 /home/frappe/frappe-bench/apps > /home/frappe/frappe-bench/sites/apps.txt;
-        bench set-config -g db_host $$DB_HOST;
-        bench set-config -gp db_port $$DB_PORT;
-        bench set-config -g redis_cache "redis://$$REDIS_CACHE";
-        bench set-config -g redis_queue "redis://$$REDIS_QUEUE";
-        bench set-config -g redis_socketio "redis://$$REDIS_QUEUE";
-        bench set-config -gp socketio_port $$SOCKETIO_PORT;
-        bench set-config -g default_site $$SITE_NAME;
-        bench set-config -gp developer_mode 1;
+        ls -1 /home/frappe/frappe-bench/apps > /home/frappe/frappe-bench/sites/apps.txt &&
+        /home/frappe/frappe-bench/apps/a2frappe/docker/scripts/install-editable.sh &&
+        bench set-config -g db_host $$DB_HOST &&
+        bench set-config -gp db_port $$DB_PORT &&
+        bench set-config -g redis_cache "redis://$$REDIS_CACHE" &&
+        bench set-config -g redis_queue "redis://$$REDIS_QUEUE" &&
+        bench set-config -g redis_socketio "redis://$$REDIS_QUEUE" &&
+        bench set-config -gp socketio_port $$SOCKETIO_PORT &&
+        bench set-config -g default_site $$SITE_NAME &&
+        bench set-config -gp developer_mode 1
     environment:
       DB_HOST: ${DB_HOST:-db}
       DB_PORT: ${DB_PORT:-3306}
@@ -105,6 +106,7 @@ services:
     entrypoint: ["bash", "-c"]
     command:
       - >
+        umask 077 && printf '[client]\nskip-ssl\n' > /home/frappe/.my.cnf && umask 022 &&
         /home/frappe/frappe-bench/apps/a2frappe/docker/scripts/install-editable.sh &&
         cd /home/frappe/frappe-bench/sites &&
         exec /home/frappe/frappe-bench/env/bin/gunicorn
@@ -128,8 +130,8 @@ services:
       redis-queue:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8000/api/method/ping >/dev/null || exit 1"]
-      interval: 10s
+      test: ["CMD-SHELL", "curl -sf -H \"Host: ${SITE_NAME:-a2f.localhost}\" http://127.0.0.1:8000/api/method/ping >/dev/null || exit 1"]
+      interval: 5s
       timeout: 5s
       retries: 12
 

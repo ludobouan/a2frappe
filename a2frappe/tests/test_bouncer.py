@@ -7,7 +7,7 @@ import types
 from dataclasses import dataclass
 from typing import Any
 
-import pytest
+from a2frappe.tests import pytest
 
 from a2frappe.a2frappe.bouncer import a2ui_validator, schema_bouncer
 
@@ -395,4 +395,23 @@ def test_a2ui_validator_rejects_bad_version_catalog_path_and_duplicate_id(fake_f
                 {},
             )
         )
+
+
+def test_schema_bouncer_rejects_empty_permlevels_even_if_has_permission_true(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    user_meta = FakeMeta(
+        fields=[FakeField("email", "Data", "Email", permlevel=0)],
+        permitted_read=["email"],
+        permlevels_read=[],
+    )
+    _install_fake_frappe(
+        monkeypatch,
+        perms={("restricted@example.com", "User", "read"): True},
+        metas={"User": user_meta},
+    )
+    schema = schema_bouncer.get_permitted_schema("User", user="restricted@example.com", ptype="read")
+    assert schema["permitted"] is False
+    assert schema["permlevels"] == []
+    assert schema["permitted_fieldnames"] == []
 

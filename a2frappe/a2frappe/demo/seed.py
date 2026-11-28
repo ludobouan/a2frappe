@@ -44,6 +44,37 @@ def _get_frappe():
     return frappe
 
 
+def _ensure_erpnext_setup_fixtures(frappe: Any) -> None:
+    """Install ERPNext preset fixtures (Warehouse Types, Stock Entry Types, etc.) on fresh sites."""
+    try:
+        from erpnext.setup.setup_wizard.operations import install_fixtures
+    except ImportError:
+        return
+
+    if not frappe.db.exists("Warehouse Type", "Transit") or not frappe.db.exists(
+        "Stock Entry Type", "Manufacture"
+    ):
+        install_fixtures.install("United States")
+
+
+def _ensure_erpnext_defaults(frappe: Any, company: str) -> None:
+    """Ensure Price Lists, Global Defaults, and Stock Settings are initialized on fresh sites."""
+    try:
+        from erpnext.setup.setup_wizard.operations import install_fixtures
+    except ImportError:
+        return
+
+    if not frappe.db.exists("Price List", "Standard Buying"):
+        args = frappe._dict(
+            {
+                "currency": DEMO_CURRENCY,
+                "company_name": company,
+                "country": "United States",
+            }
+        )
+        install_fixtures.install_defaults(args)
+
+
 def _ensure_company(frappe: Any) -> str:
     if frappe.db.exists("Company", DEMO_COMPANY):
         return DEMO_COMPANY
@@ -55,6 +86,8 @@ def _ensure_company(frappe: Any) -> str:
             "abbr": DEMO_COMPANY_ABBR,
             "default_currency": DEMO_CURRENCY,
             "country": "United States",
+            "enable_perpetual_inventory": 1,
+            "create_chart_of_accounts_based_on": "Standard Template",
         }
     )
     doc.insert(ignore_permissions=True)
@@ -407,6 +440,11 @@ def _ensure_work_order_in_process(
         wo.submit()
 
     # Transfer materials to WIP so Work Order transitions to "In Process"
+    posting_time = (
+        frappe.utils.nowtime()
+        if hasattr(frappe.utils, "nowtime")
+        else str(frappe.utils.now_datetime()).split(" ")[-1][:8]
+    )
     se = frappe.get_doc(
         {
             "doctype": "Stock Entry",
@@ -414,6 +452,8 @@ def _ensure_work_order_in_process(
             "purpose": "Material Transfer for Manufacture",
             "work_order": wo.name,
             "company": company,
+            "posting_date": frappe.utils.nowdate(),
+            "posting_time": posting_time,
             "from_bom": 1,
             "bom_no": bom_no,
             "fg_completed_qty": wo.qty,
@@ -564,7 +604,9 @@ def seed_demo() -> dict[str, Any]:
     """Idempotently seed all ERPNext v16 fixtures and test OAuth clients/tokens."""
     frappe = _get_frappe()
 
+    _ensure_erpnext_setup_fixtures(frappe)
     company = _ensure_company(frappe)
+    _ensure_erpnext_defaults(frappe, company)
     fiscal_year = _ensure_fiscal_year(frappe, company)
     warehouses = {
         label: _ensure_warehouse(frappe, label, company) for label in DEMO_WAREHOUSE_LABELS
